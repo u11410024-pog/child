@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>阿嬤織國旗 Grandma's Flag Loom</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #f8f3e8;
+      color: #3d2712;
+      min-height: 100vh;
+    }
+
+    .panel {
+      background: #fffdf9;
+      border: 2px solid #d4b48c;
+      border-radius: 20px;
+      box-shadow: 0 6px 18px rgba(61, 39, 18, 0.06);
+    }
+
+    .item-btn {
+      transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+      touch-action: manipulation;
+    }
+
+    .item-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .item-btn:active {
+      transform: scale(0.97);
+    }
+
+    @keyframes stitchFade {
+      from { opacity: 0.35; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .stitch-anim {
+      animation: stitchFade 0.22s ease-out;
+    }
+
+    @keyframes flagReveal {
+      from { opacity: 0.5; transform: scale(0.985); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .flag-reveal {
+      animation: flagReveal 0.28s ease-out;
+    }
+  </style>
+</head>
+<body class="p-4 sm:p-6">
+  <div class="max-w-5xl mx-auto space-y-5">
+
+    <!-- 頂部標題與三面國旗切換 -->
+    <header class="panel px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="text-center sm:text-left">
+        <h1 class="text-2xl sm:text-3xl font-black tracking-wide text-amber-950">
+          阿嬤織國旗 <span class="text-lg sm:text-xl font-bold text-amber-800">Grandma's Flag Loom</span>
+        </h1>
+      </div>
+
+      <div id="flagSelector" class="flex items-center gap-2 bg-amber-100/80 p-1.5 rounded-2xl border border-amber-800/20">
+        <button type="button" data-flag="spain" class="flag-tab item-btn px-4 py-2 rounded-xl text-sm sm:text-base font-black cursor-pointer">
+          Spain 西班牙
+        </button>
+        <button type="button" data-flag="india" class="flag-tab item-btn px-4 py-2 rounded-xl text-sm sm:text-base font-black cursor-pointer">
+          India 印度
+        </button>
+        <button type="button" data-flag="america" class="flag-tab item-btn px-4 py-2 rounded-xl text-sm sm:text-base font-black cursor-pointer">
+          America 美國
+        </button>
+        <button type="button" data-flag="canada" class="flag-tab item-btn px-4 py-2 rounded-xl text-sm sm:text-base font-black cursor-pointer">
+          Canada 加拿大
+        </button>
+      </div>
+    </header>
+
+    <!-- 主區域：左邊材料區、右邊織旗結果區 -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- 左邊：材料區（顏色毛線 + 圖案，無任何國家或答案提示） -->
+      <section aria-label="材料區 Materials" class="lg:col-span-5 panel p-5 space-y-6">
+        <div class="space-y-3">
+          <h2 class="text-base font-black text-amber-950">毛線顏色 Yarn Colors</h2>
+          <div id="colorPalette" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <div class="space-y-3">
+          <h2 class="text-base font-black text-amber-950">圖案 Patterns</h2>
+          <div id="patternPalette" class="grid grid-cols-3 gap-2.5"></div>
+        </div>
+      </section>
+
+      <!-- 右邊：織旗結果區 -->
+      <section aria-label="織旗結果區 Woven Flag" class="lg:col-span-7 panel p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 flex-wrap">
+            <h2 id="currentFlagTitle" class="text-xl sm:text-2xl font-black text-amber-950">Spain 西班牙</h2>
+            <span id="doneBadge" class="hidden px-3 py-1 rounded-full bg-emerald-600 text-white text-xs sm:text-sm font-black">
+              已完成 Completed!
+            </span>
+          </div>
+
+          <button
+            id="clearBtn"
+            type="button"
+            class="item-btn px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-800/30 font-black text-sm cursor-pointer"
+          >
+            清除重織 Reset
+          </button>
+        </div>
+
+        <!-- 旗面顯示區 -->
+        <div class="bg-amber-950/5 p-3 sm:p-4 rounded-2xl border border-amber-900/15">
+          <div class="flex items-stretch">
+            <div class="w-3.5 sm:w-4 bg-amber-800 rounded-l-lg border border-r-0 border-amber-950/40 shrink-0"></div>
+            <div
+              id="wovenFlag"
+              class="flex-1 aspect-[3/2] bg-white rounded-r-xl border border-amber-950/35 overflow-hidden relative shadow-inner"
+            ></div>
+          </div>
+        </div>
+
+        <!-- 雙語完成提示 -->
+        <div
+          id="completeBanner"
+          class="hidden rounded-2xl bg-emerald-50 border-2 border-emerald-500/40 px-4 py-3 text-emerald-950"
+        >
+          <p id="completeTitle" class="font-black text-sm sm:text-base"></p>
+          <p id="completeDesc" class="text-xs sm:text-sm text-emerald-900 mt-0.5"></p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 雙語教案區塊 Bilingual Lesson Plan（可折疊展開，不干擾左側無提示操作） -->
+    <section aria-label="雙語教案 Bilingual Lesson Plan" class="panel p-5 space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-amber-950">
+            雙語教案 <span class="text-sm sm:text-base font-bold text-amber-800">Bilingual Lesson Plan</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-amber-900/80">
+            適合國小中低年級雙語文化與顏色圖案辨識課 Suitable for elementary bilingual culture &amp; visual recognition lessons.
+          </p>
+        </div>
+
+        <button
+          id="toggleLessonBtn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="lessonContent"
+          class="item-btn px-4 py-2 rounded-xl bg-amber-800 hover:bg-amber-900 text-white font-black text-xs sm:text-sm cursor-pointer shrink-0"
+        >
+          展開教案 Open Plan
+        </button>
+      </div>
+
+      <div id="lessonContent" class="hidden pt-3 border-t border-amber-900/15 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+        <!-- 1. 課程目標 Objectives -->
+        <div class="bg-amber-50/80 rounded-2xl p-4 border border-amber-900/10 space-y-2">
+          <h3 class="font-black text-amber-950">1. 課程目標 Objectives</h3>
+          <ul class="list-disc pl-5 space-y-1 text-amber-950/90 text-xs sm:text-sm">
+            <li>能辨識六種常見顏色的中英文名稱，並觀察國旗色彩組合。</li>
+            <li>能分辨盾徽（Crest）、法輪（Wheel）、星星（Stars）與楓葉（Maple Leaf）等代表性旗幟圖案。</li>
+            <li>Identify representative flag motifs: Crest, Wheel, Stars, and Maple Leaf.</li>
+          </ul>
+        </div>
+
+        <!-- 2. 關鍵詞彙 Key Vocabulary -->
+        <div class="bg-amber-50/80 rounded-2xl p-4 border border-amber-900/10 space-y-2">
+          <h3 class="font-black text-amber-950">2. 關鍵詞彙 Key Vocabulary</h3>
+          <div class="grid grid-cols-2 gap-1.5 text-xs sm:text-sm text-amber-950/90">
+            <div><span class="font-bold">Red</span> 紅色</div>
+            <div><span class="font-bold">Yellow</span> 黃色</div>
+            <div><span class="font-bold">Orange</span> 橙色</div>
+            <div><span class="font-bold">Green</span> 綠色</div>
+            <div><span class="font-bold">White</span> 白色</div>
+            <div><span class="font-bold">Blue</span> 藍色</div>
+            <div><span class="font-bold">Crest</span> 盾徽</div>
+            <div><span class="font-bold">Wheel</span> 法輪</div>
+            <div><span class="font-bold">Stars</span> 星星</div>
+            <div><span class="font-bold">Maple Leaf</span> 楓葉</div>
+            <div><span class="font-bold">Flag</span> 國旗</div>
+          </div>
+        </div>
+
+        <!-- 3. 課堂引導與活動流程 Classroom Flow -->
+        <div class="bg-amber-50/80 rounded-2xl p-4 border border-amber-900/10 space-y-2">
+          <h3 class="font-black text-amber-950">3. 課堂引導與活動流程 Classroom Flow</h3>
+          <ol class="list-decimal pl-5 space-y-1.5 text-amber-950/90 text-xs sm:text-sm">
+            <li>
+              <span class="font-bold">Warm-up（暖身 5 分鐘）：</span>先切換 Spain、India、America 或 Canada，請學生用英文說出想挑戰的國家名稱。
+            </li>
+            <li>
+              <span class="font-bold">Explore（探索 15 分鐘）：</span>不給提示，讓學生在左側點選毛線顏色與圖案，觀察右側旗面變化。
+            </li>
+            <li>
+              <span class="font-bold">Share &amp; Wrap-up（分享與統整 10 分鐘）：</span>請完成國旗的學生用句型 <em>"This flag has ___ and ___ with a ___."</em> 分享作品。
+            </li>
+          </ol>
+        </div>
+
+        <!-- 4. 延伸問答 Discussion Prompts -->
+        <div class="bg-amber-50/80 rounded-2xl p-4 border border-amber-900/10 space-y-2">
+          <h3 class="font-black text-amber-950">4. 延伸問答 Discussion Prompts</h3>
+          <ul class="list-disc pl-5 space-y-1.5 text-amber-950/90 text-xs sm:text-sm">
+            <li>
+              Which colors did you pick first? Why?
+              <span class="block text-amber-800/90">你一開始挑了哪些顏色？為什麼？</span>
+            </li>
+            <li>
+              How is the pattern in the middle or corner different on each flag?
+              <span class="block text-amber-800/90">每面國旗中央或角落的圖案有什麼不一樣？</span>
+            </li>
+            <li>
+              If you add an extra color by mistake, how do you fix it?
+              <span class="block text-amber-800/90">如果不小心多選了顏色，要怎麼調整或重新開始？</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    /**
+     * 材料定義：六種顏色毛線與四種圖案（無任何國家或答案提示）
+     */
+    const COLORS = [
+      { id: 'red',    en: 'Red',    zh: '紅色', hex: '#dc2626', ring: '#7f1d1d' },
+      { id: 'yellow', en: 'Yellow', zh: '黃色', hex: '#facc15', ring: '#854d0e' },
+      { id: 'orange', en: 'Orange', zh: '橙色', hex: '#f97316', ring: '#7c2d12' },
+      { id: 'green',  en: 'Green',  zh: '綠色', hex: '#16a34a', ring: '#14532d' },
+      { id: 'white',  en: 'White',  zh: '白色', hex: '#ffffff', ring: '#9ca3af' },
+      { id: 'blue',   en: 'Blue',   zh: '藍色', hex: '#1d4ed8', ring: '#172554' }
+    ];
+
+    const PATTERNS = [
+      { id: 'crest', en: 'Crest', zh: '盾徽' },
+      { id: 'wheel', en: 'Wheel', zh: '法輪' },
+      { id: 'stars', en: 'Stars', zh: '星星' },
+      { id: 'maple', en: 'Maple Leaf', zh: '楓葉' }
+    ];
+
+    /**
+     * 四面目標國旗的辨識條件與雙語完成訊息
+     */
+    const TARGET_RULES = {
+      spain: {
+        title: 'Spain 西班牙',
+        completeTitle: '完成西班牙國旗！Spain Flag Completed!',
+        completeDesc: '紅黃條紋與盾徽搭配正確！Red & yellow bands with the Crest.',
+        check: (colors, pattern) =>
+          colors.length === 2 &&
+          colors.includes('red') &&
+          colors.includes('yellow') &&
+          pattern === 'crest'
+      },
+      india: {
+        title: 'India 印度',
+        completeTitle: '完成印度國旗！India Flag Completed!',
+        completeDesc: '橙白綠三色與法輪搭配正確！Orange, white & green bands with the Wheel.',
+        check: (colors, pattern) =>
+          colors.length === 3 &&
+          colors.includes('orange') &&
+          colors.includes('white') &&
+          colors.includes('green') &&
+          pattern === 'wheel'
+      },
+      america: {
+        title: 'America 美國',
+        completeTitle: '完成美國國旗！America Flag Completed!',
+        completeDesc: '紅白藍色彩與星星條紋搭配正確！Red, white & blue with Stars and stripes.',
+        check: (colors, pattern) =>
+          colors.length === 3 &&
+          colors.includes('red') &&
+          colors.includes('white') &&
+          colors.includes('blue') &&
+          pattern === 'stars'
+      },
+      canada: {
+        title: 'Canada 加拿大',
+        completeTitle: '完成加拿大國旗！Canada Flag Completed!',
+        completeDesc: '紅白雙色與楓葉搭配正確！Red & white with the Maple Leaf.',
+        check: (colors, pattern) =>
+          colors.length === 2 &&
+          colors.includes('red') &&
+          colors.includes('white') &&
+          pattern === 'maple'
+      }
+    };
+
+    const state = {
+      targetFlag: 'spain',
+      selectedColors: [],
+      selectedPattern: null,
+      lessonOpen: false
+    };
+
+    /**
+     * 繪製圖案 SVG（Crest / Wheel / Stars / Maple Leaf）
+     */
+    function renderPatternSVG(patternId, className = 'w-10 h-10') {
+      if (patternId === 'crest') {
+        return `
+          <svg viewBox="0 0 64 72" class="${className}" aria-hidden="true">
+            <path d="M18 16 L22 8 L32 13 L42 8 L46 16 Z" fill="#facc15" stroke="#713f12" stroke-width="2.5" stroke-linejoin="round" />
+            <path d="M16 20 H48 V42 C48 56 32 65 32 65 C32 65 16 56 16 42 Z" fill="#fffbeb" stroke="#713f12" stroke-width="2.6" stroke-linejoin="round" />
+            <line x1="32" y1="20" x2="32" y2="64" stroke="#713f12" stroke-width="2" />
+            <line x1="16" y1="42" x2="48" y2="42" stroke="#713f12" stroke-width="2" />
+            <rect x="20" y="25" width="8" height="12" fill="#dc2626" />
+            <circle cx="40" cy="31" r="4.5" fill="#7e22ce" />
+            <rect x="20" y="46" width="8" height="9" fill="#1d4ed8" />
+            <circle cx="40" cy="50" r="4" fill="#dc2626" />
+          </svg>`;
+      }
+
+      if (patternId === 'wheel') {
+        let spokes = '';
+        for (let i = 0; i < 24; i++) {
+          const rad = (i * 15 * Math.PI) / 180;
+          const x2 = (32 + 21 * Math.cos(rad)).toFixed(1);
+          const y2 = (32 + 21 * Math.sin(rad)).toFixed(1);
+          spokes += `<line x1="32" y1="32" x2="${x2}" y2="${y2}" stroke="#1e3a8a" stroke-width="1.6" />`;
+        }
+        return `
+          <svg viewBox="0 0 64 64" class="${className}" aria-hidden="true">
+            <circle cx="32" cy="32" r="22" fill="rgba(255,255,255,0.85)" stroke="#1e3a8a" stroke-width="2.8" />
+            ${spokes}
+            <circle cx="32" cy="32" r="4.5" fill="#1e3a8a" />
+          </svg>`;
+      }
+
+      if (patternId === 'maple') {
+        return `
+          <svg viewBox="0 0 64 64" class="${className}" aria-hidden="true">
+            <path
+              d="M32 5 L27 17 L20 14 L23 27 L11 23 L14 30 L7 33 L18 42 L16 47 L30 45 L30 58 L34 58 L34 45 L48 47 L46 42 L57 33 L50 30 L53 23 L41 27 L44 14 L37 17 Z"
+              fill="#dc2626"
+              stroke="#7f1d1d"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+          </svg>`;
+      }
+
+      return `
+        <svg viewBox="0 0 64 64" class="${className}" aria-hidden="true">
+          <polygon
+            points="32,6 39.8,21.8 57.2,24.3 44.6,36.6 47.6,54 32,45.8 16.4,54 19.4,36.6 6.8,24.3 24.2,21.8"
+            fill="#1d4ed8"
+            stroke="#facc15"
+            stroke-width="2.5"
+            stroke-linejoin="round"
+          />
+          <polygon
+            points="32,16 36.6,25.3 46.9,26.8 39.4,34.1 41.2,44.4 32,39.5 22.8,44.4 24.6,34.1 17.1,26.8 27.4,25.3"
+            fill="#ffffff"
+          />
+        </svg>`;
+    }
+
+    /**
+     * 繪製真正國旗的預留槽位（Real Flag Slot）
+     * TODO: 在此放入 Spain / India / America / Canada 真正的國旗圖片（<img>）或 SVG（<svg>）
+     */
+    function renderCompletedFlagSVG(flagKey) {
+      const flagLabelMap = {
+        spain: 'Spain 西班牙',
+        india: 'India 印度',
+        america: 'America 美國',
+        canada: 'Canada 加拿大'
+      };
+      const label = flagLabelMap[flagKey] || flagKey;
+
+      // TODO: 使用者可在此替換為真正的國旗圖片或 SVG（例如依 flagKey 回傳對應國旗）
+      return `
+        <div
+          id="realFlagSlot-${flagKey}"
+          data-real-flag-slot="${flagKey}"
+          class="w-full h-full flag-reveal flex flex-col items-center justify-center p-4 text-center bg-amber-50/90 border-2 border-dashed border-amber-700/60"
+        >
+          <!-- TODO: 在此放入 ${label} 真正的國旗圖片或 SVG -->
+          <span class="px-3 py-1 rounded-full bg-amber-800 text-white text-xs sm:text-sm font-black mb-2">
+            ${label}
+          </span>
+          <p class="text-sm sm:text-base font-black text-amber-950">
+            【此處可替換為真正國旗】
+          </p>
+          <p class="text-xs sm:text-sm font-bold text-amber-800 mt-1">
+            Replace with real flag here
+          </p>
+        </div>
+      `;
+    }
+
+    function getColorObj(id) {
+      return COLORS.find((c) => c.id === id);
+    }
+
+    /**
+     * 切換顏色選取狀態（再次點選可取消）
+     */
+    function toggleColor(colorId) {
+      const idx = state.selectedColors.indexOf(colorId);
+      if (idx >= 0) {
+        state.selectedColors.splice(idx, 1);
+      } else {
+        state.selectedColors.push(colorId);
+      }
+      renderAll();
+    }
+
+    /**
+     * 切換圖案選取狀態（再次點選可取消）
+     */
+    function togglePattern(patternId) {
+      state.selectedPattern = state.selectedPattern === patternId ? null : patternId;
+      renderAll();
+    }
+
+    /**
+     * 清除已選顏色與圖案
+     */
+    function clearWoven() {
+      state.selectedColors = [];
+      state.selectedPattern = null;
+      renderAll();
+    }
+
+    /**
+     * 切換目標國旗分頁
+     */
+    function selectTargetFlag(flagKey) {
+      if (!TARGET_RULES[flagKey]) return;
+      state.targetFlag = flagKey;
+      renderAll();
+    }
+
+    /**
+     * 切換雙語教案展開／收合
+     */
+    function toggleLessonPlan() {
+      state.lessonOpen = !state.lessonOpen;
+      const content = document.getElementById('lessonContent');
+      const btn = document.getElementById('toggleLessonBtn');
+      content.classList.toggle('hidden', !state.lessonOpen);
+      btn.setAttribute('aria-expanded', String(state.lessonOpen));
+      btn.textContent = state.lessonOpen ? '收合教案 Hide Plan' : '展開教案 Open Plan';
+    }
+
+    /**
+     * 渲染左側材料區（僅顯示中英雙語標籤，不含任何提示）
+     */
+    function renderMaterials() {
+      const colorContainer = document.getElementById('colorPalette');
+      const patternContainer = document.getElementById('patternPalette');
+      colorContainer.innerHTML = '';
+      patternContainer.innerHTML = '';
+
+      COLORS.forEach((color) => {
+        const active = state.selectedColors.includes(color.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `item-btn flex flex-col items-center justify-center p-3 rounded-2xl border-2 cursor-pointer ${
+          active
+            ? 'bg-amber-100 border-amber-800 ring-2 ring-amber-500/50'
+            : 'bg-white border-amber-900/15 hover:border-amber-800/40'
+        }`;
+
+        btn.innerHTML = `
+          <span
+            class="w-9 h-9 rounded-full mb-1.5 shadow-sm"
+            style="background:${color.hex}; border:2px solid ${color.ring};"
+          ></span>
+          <span class="text-xs font-black text-amber-950 leading-tight">${color.en}</span>
+          <span class="text-xs font-bold text-amber-800 leading-tight">${color.zh}</span>
+        `;
+
+        btn.addEventListener('click', () => toggleColor(color.id));
+        colorContainer.appendChild(btn);
+      });
+
+      PATTERNS.forEach((pattern) => {
+        const active = state.selectedPattern === pattern.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `item-btn flex flex-col items-center justify-center p-3 rounded-2xl border-2 cursor-pointer ${
+          active
+            ? 'bg-amber-100 border-amber-800 ring-2 ring-amber-500/50'
+            : 'bg-white border-amber-900/15 hover:border-amber-800/40'
+        }`;
+
+        btn.innerHTML = `
+          <div class="w-11 h-11 flex items-center justify-center mb-1">
+            ${renderPatternSVG(pattern.id, 'w-10 h-10')}
+          </div>
+          <span class="text-xs font-black text-amber-950 leading-tight">${pattern.en}</span>
+          <span class="text-xs font-bold text-amber-800 leading-tight">${pattern.zh}</span>
+        `;
+
+        btn.addEventListener('click', () => togglePattern(pattern.id));
+        patternContainer.appendChild(btn);
+      });
+    }
+
+    /**
+     * 渲染右側織旗結果（選對時呈現正確國旗與雙語完成提示）
+     */
+    function renderWovenFlag() {
+      const rule = TARGET_RULES[state.targetFlag];
+      document.getElementById('currentFlagTitle').textContent = rule.title;
+
+      document.querySelectorAll('.flag-tab').forEach((tab) => {
+        const isCurrent = tab.dataset.flag === state.targetFlag;
+        tab.className = `flag-tab item-btn px-4 py-2 rounded-xl text-sm sm:text-base font-black cursor-pointer ${
+          isCurrent
+            ? 'bg-amber-800 text-white'
+            : 'bg-white/80 text-amber-950 hover:bg-white'
+        }`;
+      });
+
+      const flagEl = document.getElementById('wovenFlag');
+      const isComplete = rule.check(state.selectedColors, state.selectedPattern);
+
+      document.getElementById('doneBadge').classList.toggle('hidden', !isComplete);
+      document.getElementById('completeBanner').classList.toggle('hidden', !isComplete);
+
+      if (isComplete) {
+        flagEl.innerHTML = renderCompletedFlagSVG(state.targetFlag);
+        document.getElementById('completeTitle').textContent = rule.completeTitle;
+        document.getElementById('completeDesc').textContent = rule.completeDesc;
+        return;
+      }
+
+      flagEl.innerHTML = '';
+      const chosenColors = state.selectedColors.map(getColorObj).filter(Boolean);
+
+      if (chosenColors.length > 0) {
+        const bandLayer = document.createElement('div');
+        bandLayer.className = 'w-full h-full flex flex-col stitch-anim';
+
+        chosenColors.forEach((c) => {
+          const band = document.createElement('div');
+          band.className = 'flex-1 w-full transition-colors';
+          band.style.backgroundColor = c.hex;
+          bandLayer.appendChild(band);
+        });
+
+        flagEl.appendChild(bandLayer);
+      }
+
+      if (state.selectedPattern) {
+        const overlay = document.createElement('div');
+        overlay.className = 'absolute inset-0 flex items-center justify-center pointer-events-none stitch-anim';
+        overlay.innerHTML = renderPatternSVG(
+          state.selectedPattern,
+          state.selectedPattern === 'crest' ? 'w-16 h-20 sm:w-20 sm:h-24 drop-shadow' : 'w-16 h-16 sm:w-20 sm:h-20 drop-shadow'
+        );
+        flagEl.appendChild(overlay);
+      }
+    }
+
+    function renderAll() {
+      renderMaterials();
+      renderWovenFlag();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.flag-tab').forEach((btn) => {
+        btn.addEventListener('click', () => selectTargetFlag(btn.dataset.flag));
+      });
+
+      document.getElementById('clearBtn').addEventListener('click', clearWoven);
+      document.getElementById('toggleLessonBtn').addEventListener('click', toggleLessonPlan);
+
+      renderAll();
+    });
+  </script>
+</body>
+</html>
