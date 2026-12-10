@@ -473,6 +473,9 @@
     function selectTargetFlag(flagKey) {
       if (!TARGET_RULES[flagKey]) return;
       state.targetFlag = flagKey;
+      // 切換國家時清空上一面國旗的顏色與圖案選取
+      state.selectedColors = [];
+      state.selectedPattern = null;
       renderAll();
     }
 
