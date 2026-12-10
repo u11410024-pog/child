@@ -238,6 +238,140 @@
 
   <script>
     /**
+     * 材料定義：六種顏色毛線與四種圖案（無任何國家或答案提示）
+     */
+    const COLORS = [
+      { id: 'red',    en: 'Red',    zh: '紅色', hex: '#dc2626', ring: '#7f1d1d' },
+      { id: 'yellow', en: 'Yellow', zh: '黃色', hex: '#facc15', ring: '#854d0e' },
+      { id: 'orange', en: 'Orange', zh: '橙色', hex: '#f97316', ring: '#7c2d12' },
+      { id: 'green',  en: 'Green',  zh: '綠色', hex: '#16a34a', ring: '#14532d' },
+      { id: 'white',  en: 'White',  zh: '白色', hex: '#ffffff', ring: '#9ca3af' },
+      { id: 'blue',   en: 'Blue',   zh: '藍色', hex: '#1d4ed8', ring: '#172554' }
+    ];
+
+    const PATTERNS = [
+      { id: 'crest', en: 'Crest', zh: '徽章' },
+      { id: 'wheel', en: 'Wheel', zh: '法輪' },
+      { id: 'stars', en: 'Stars', zh: '星星' },
+      { id: 'maple', en: 'Maple Leaf', zh: '楓葉' }
+    ];
+
+    /**
+     * 四面目標國旗的辨識條件與雙語完成訊息
+     */
+    const TARGET_RULES = {
+      spain: {
+        title: 'Spain 西班牙',
+        completeTitle: '完成西班牙國旗！Spain Flag Completed!',
+        completeDesc: '西班牙國旗已完成。Spain flag ready.',
+        check: (colors, pattern) =>
+          colors.length === 2 &&
+          colors.includes('red') &&
+          colors.includes('yellow') &&
+          pattern === 'crest'
+      },
+      india: {
+        title: 'India 印度',
+        completeTitle: '完成印度國旗！India Flag Completed!',
+        completeDesc: '印度國旗已完成。India flag ready.',
+        check: (colors, pattern) =>
+          colors.length === 3 &&
+          colors.includes('orange') &&
+          colors.includes('white') &&
+          colors.includes('green') &&
+          pattern === 'wheel'
+      },
+      america: {
+        title: 'America 美國',
+        completeTitle: '完成美國國旗！America Flag Completed!',
+        completeDesc: '美國國旗已完成。America flag ready.',
+        check: (colors, pattern) =>
+          colors.length === 3 &&
+          colors.includes('red') &&
+          colors.includes('white') &&
+          colors.includes('blue') &&
+          pattern === 'stars'
+      },
+      canada: {
+        title: 'Canada 加拿大',
+        completeTitle: '完成加拿大國旗！Canada Flag Completed!',
+        completeDesc: '加拿大國旗已完成。Canada flag ready.',
+        check: (colors, pattern) =>
+          colors.length === 2 &&
+          colors.includes('red') &&
+          colors.includes('white') &&
+          pattern === 'maple'
+      }
+    };
+
+    const state = {
+      targetFlag: 'spain',
+      selectedColors: [],
+      selectedPattern: null,
+      lessonOpen: false
+    };
+
+    /**
+     * 渲染圖案 SVG（純圖案形狀，不含任何國家或答案提示）
+     */
+    function renderPatternSVG(patternId, className = 'w-10 h-10') {
+      if (patternId === 'crest') {
+        return `
+          <svg viewBox="0 0 64 76" class="${className}" aria-hidden="true">
+            <path d="M12 10 H52 V38 C52 55 32 67 32 67 C32 67 12 55 12 38 Z" fill="#fef08a" stroke="#7f1d1d" stroke-width="4" />
+            <path d="M32 10 V65 M12 36 H52" stroke="#991b1b" stroke-width="3" />
+            <circle cx="22" cy="24" r="5" fill="#dc2626" />
+            <circle cx="42" cy="24" r="5" fill="#1d4ed8" />
+            <rect x="26" y="42" width="12" height="10" rx="2" fill="#dc2626" />
+          </svg>
+        `;
+      }
+
+      if (patternId === 'wheel') {
+        const spokes = Array.from({ length: 12 }, (_, i) => {
+          const angle = (i * 30 * Math.PI) / 180;
+          const x2 = (32 + Math.cos(angle) * 22).toFixed(1);
+          const y2 = (32 + Math.sin(angle) * 22).toFixed(1);
+          return `<line x1="32" y1="32" x2="${x2}" y2="${y2}" stroke="#1e3a8a" stroke-width="2.2" />`;
+        }).join('');
+
+        return `
+          <svg viewBox="0 0 64 64" class="${className}" aria-hidden="true">
+            <circle cx="32" cy="32" r="23" fill="none" stroke="#1e3a8a" stroke-width="4" />
+            <circle cx="32" cy="32" r="5" fill="#1e3a8a" />
+            ${spokes}
+          </svg>
+        `;
+      }
+
+      if (patternId === 'maple') {
+        return `
+          <svg viewBox="0 0 64 64" class="${className}" aria-hidden="true">
+            <path
+              d="M32 6 L37 19 L48 15 L45 27 L57 29 L48 38 L52 46 L35 44 L34 58 L30 58 L29 44 L12 46 L16 38 L7 29 L19 27 L16 15 L27 19 Z"
+              fill="#dc2626"
+              stroke="#7f1d1d"
+              stroke-width="2.2"
+              stroke-linejoin="round"
+            />
+          </svg>
+        `;
+      }
+
+      return `
+        <svg viewBox="0 0 64 64" class="${className}" aria-hidden="true">
+          <polygon
+            points="32,7 39,23 57,25 44,37 48,55 32,46 16,55 20,37 7,25 25,23"
+            fill="#facc15"
+            stroke="#1e3a8a"
+            stroke-width="3"
+            stroke-linejoin="round"
+          />
+        </svg>
+      `;
+    }
+
+    /**
      * 產生各國資料夾（america/, india/, canada/, spain/）內的候選圖片路徑清單
      */
     function getFlagCandidatePaths(countryKey) {
