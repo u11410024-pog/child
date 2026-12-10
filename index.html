@@ -244,7 +244,7 @@
       const folder = countryKey.toLowerCase();
       const baseNames = [folder, 'flag', '1', 'image', 'img'];
       const exts = ['png', 'jpg', 'jpeg', 'webp', 'svg'];
-      const candidates = [];
+      const candidates = [`${folder}`]; // 根目錄中的原始照片：spain、india、america、canada（無副檔名）
 
       for (const name of baseNames) {
         for (const ext of exts) {
@@ -432,6 +432,7 @@
       document.getElementById('completeBanner').classList.toggle('hidden', !isComplete);
 
       if (isComplete) {
+        flagEl.innerHTML = '';
         flagEl.appendChild(renderCompletedFlag(state.targetFlag));
         document.getElementById('completeTitle').textContent = rule.completeTitle;
         document.getElementById('completeDesc').textContent = rule.completeDesc;
