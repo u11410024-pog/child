@@ -375,35 +375,51 @@
     }
 
     /**
-     * 繪製真正國旗的預留槽位（Real Flag Slot）
-     * TODO: 在此放入 Spain / India / America / Canada 真正的國旗圖片（<img>）或 SVG（<svg>）
+     * 繪製真正國旗圖片（spain.png / india.png / america.png / canada.png），
+     * 若尚未放入圖片檔案則自動顯示清楚的備用佔位框
      */
-    function renderCompletedFlagSVG(flagKey) {
-      const flagLabelMap = {
-        spain: 'Spain 西班牙',
-        india: 'India 印度',
-        america: 'America 美國',
-        canada: 'Canada 加拿大'
+    function renderCompletedFlag(countryKey) {
+      const flagConfigMap = {
+        spain:   { src: 'spain.png',   label: 'Spain 西班牙' },
+        india:   { src: 'india.png',   label: 'India 印度' },
+        america: { src: 'america.png', label: 'America 美國' },
+        canada:  { src: 'canada.png',  label: 'Canada 加拿大' }
       };
-      const label = flagLabelMap[flagKey] || flagKey;
 
-      // TODO: 使用者可在此替換為真正的國旗圖片或 SVG（例如依 flagKey 回傳對應國旗）
+      const cfg = flagConfigMap[countryKey] || {
+        src: `${countryKey}.png`,
+        label: countryKey
+      };
+
+      const escapedLabel = cfg.label.replace(/'/g, "\\'");
+      const escapedSrc = cfg.src.replace(/'/g, "\\'");
+
       return `
         <div
-          id="realFlagSlot-${flagKey}"
-          data-real-flag-slot="${flagKey}"
-          class="w-full h-full flag-reveal flex flex-col items-center justify-center p-4 text-center bg-amber-50/90 border-2 border-dashed border-amber-700/60"
+          id="realFlagSlot-${countryKey}"
+          data-real-flag-slot="${countryKey}"
+          class="w-full h-full flag-reveal flex items-center justify-center bg-amber-50/90 relative overflow-hidden"
         >
-          <!-- TODO: 在此放入 ${label} 真正的國旗圖片或 SVG -->
-          <span class="px-3 py-1 rounded-full bg-amber-800 text-white text-xs sm:text-sm font-black mb-2">
-            ${label}
-          </span>
-          <p class="text-sm sm:text-base font-black text-amber-950">
-            【此處可替換為真正國旗】
-          </p>
-          <p class="text-xs sm:text-sm font-bold text-amber-800 mt-1">
-            Replace with real flag here
-          </p>
+          <img
+            src="${cfg.src}"
+            alt="${cfg.label} Flag"
+            class="w-full h-full object-cover"
+            onerror="this.classList.add('hidden'); const fb = this.nextElementSibling; if (fb) fb.classList.remove('hidden');"
+          />
+          <div
+            data-flag-fallback="${escapedSrc}"
+            class="hidden w-full h-full flex flex-col items-center justify-center p-4 text-center border-2 border-dashed border-amber-700/60 bg-amber-50/95"
+          >
+            <span class="px-3 py-1 rounded-full bg-amber-800 text-white text-xs sm:text-sm font-black mb-2">
+              ${escapedLabel}
+            </span>
+            <p class="text-sm sm:text-base font-black text-amber-950">
+              找不到 ${escapedSrc}（可放入同資料夾替換為真正國旗）
+            </p>
+            <p class="text-xs sm:text-sm font-bold text-amber-800 mt-1">
+              Missing ${escapedSrc} — place in folder to show real flag
+            </p>
+          </div>
         </div>
       `;
     }
@@ -541,7 +557,7 @@
       document.getElementById('completeBanner').classList.toggle('hidden', !isComplete);
 
       if (isComplete) {
-        flagEl.innerHTML = renderCompletedFlagSVG(state.targetFlag);
+        flagEl.innerHTML = renderCompletedFlag(state.targetFlag);
         document.getElementById('completeTitle').textContent = rule.completeTitle;
         document.getElementById('completeDesc').textContent = rule.completeDesc;
         return;
