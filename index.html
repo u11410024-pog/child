@@ -133,28 +133,41 @@
           </div>
         </div>
 
-        <!-- 雙語完成提示 -->
+        <!-- 完成國旗雙語提示橫幅 -->
         <div
           id="completeBanner"
-          class="hidden rounded-2xl bg-emerald-50 border-2 border-emerald-500/40 px-4 py-3 text-emerald-950"
+          class="hidden rounded-2xl bg-emerald-50 border-2 border-emerald-600/40 p-4 stitch-anim"
         >
-          <p id="completeTitle" class="font-black text-sm sm:text-base"></p>
-          <p id="completeDesc" class="text-xs sm:text-sm text-emerald-900 mt-0.5"></p>
+          <p id="completeTitle" class="text-base sm:text-lg font-black text-emerald-900"></p>
+          <p id="completeDesc" class="text-xs sm:text-sm font-bold text-emerald-800 mt-0.5"></p>
         </div>
       </section>
 
     </main>
 
-    <!-- 雙語教案區塊 Bilingual Lesson Plan（可折疊展開，不干擾左側無提示操作） -->
-    <section aria-label="雙語教案 Bilingual Lesson Plan" class="panel p-5 space-y-4">
+    <!-- 可折疊雙語教案 -->
+    <section aria-label="雙語教案 Bilingual Lesson Plan" class="panel p-5 space-y-3">
       <div class="flex items-center justify-between gap-3">
         <div>
           <h2 class="text-lg sm:text-xl font-black text-amber-950">
             雙語教案 <span class="text-sm sm:text-base font-bold text-amber-800">Bilingual Lesson Plan</span>
           </h2>
-          <p class="text-xs sm:text-sm text-amber-900/80">
-            適合國小中低年級雙語文化與顏色圖案辨識課 Suitable for elementary bilingual culture &amp; visual recognition lessons.
-          </p>
+        </div>
+
+        <!-- 旗面顯示區 -->
+        <div class="bg-amber-950/5 p-3 sm:p-4 rounded-2xl border border-amber-900/15">
+          <div class="flex items-stretch">
+            <div class="w-3.5 sm:w-4 bg-amber-800 rounded-l-lg border border-r-0 border-amber-950/40 shrink-0"></div>
+            <div
+              id="wovenFlag"
+              class="flex-1 aspect-[3/2] bg-white rounded-r-xl border border-amber-950/35 overflow-hidden relative shadow-inner"
+            ></div>
+          </div>
+        </div>
+
+        <p id="uploadedFlagsStatus" class="text-xs sm:text-sm font-bold text-amber-900/80">
+          未載入本機圖片（預設讀取 ./spain.png、./india.png、./america.png、./canada.png 或 ./images/ 路徑） · No local image selected (checks ./[flag].png &amp; ./images/[flag].png).
+        </p>
         </div>
 
         <button
@@ -312,116 +325,114 @@
     };
 
     /**
-     * 繪製圖案 SVG（Crest / Wheel / Stars / Maple Leaf）
+     * 渲染圖案 SVG（純圖案形狀，不含任何國家或答案提示）
      */
     function renderPatternSVG(patternId, className = 'w-10 h-10') {
       if (patternId === 'crest') {
         return `
-          <svg viewBox="0 0 64 72" class="${className}" aria-hidden="true">
-            <path d="M18 16 L22 8 L32 13 L42 8 L46 16 Z" fill="#facc15" stroke="#713f12" stroke-width="2.5" stroke-linejoin="round" />
-            <path d="M16 20 H48 V42 C48 56 32 65 32 65 C32 65 16 56 16 42 Z" fill="#fffbeb" stroke="#713f12" stroke-width="2.6" stroke-linejoin="round" />
-            <line x1="32" y1="20" x2="32" y2="64" stroke="#713f12" stroke-width="2" />
-            <line x1="16" y1="42" x2="48" y2="42" stroke="#713f12" stroke-width="2" />
-            <rect x="20" y="25" width="8" height="12" fill="#dc2626" />
-            <circle cx="40" cy="31" r="4.5" fill="#7e22ce" />
-            <rect x="20" y="46" width="8" height="9" fill="#1d4ed8" />
-            <circle cx="40" cy="50" r="4" fill="#dc2626" />
-          </svg>`;
+          <svg viewBox="0 0 64 76" class="${className}" aria-hidden="true">
+            <path d="M12 10 H52 V38 C52 55 32 67 32 67 C32 67 12 55 12 38 Z" fill="#fef08a" stroke="#7f1d1d" stroke-width="4" />
+            <path d="M32 10 V65 M12 36 H52" stroke="#991b1b" stroke-width="3" />
+            <circle cx="22" cy="24" r="5" fill="#dc2626" />
+            <circle cx="42" cy="24" r="5" fill="#1d4ed8" />
+            <rect x="26" y="42" width="12" height="10" rx="2" fill="#dc2626" />
+          </svg>
+        `;
       }
 
       if (patternId === 'wheel') {
-        let spokes = '';
-        for (let i = 0; i < 24; i++) {
-          const rad = (i * 15 * Math.PI) / 180;
-          const x2 = (32 + 21 * Math.cos(rad)).toFixed(1);
-          const y2 = (32 + 21 * Math.sin(rad)).toFixed(1);
-          spokes += `<line x1="32" y1="32" x2="${x2}" y2="${y2}" stroke="#1e3a8a" stroke-width="1.6" />`;
-        }
+        const spokes = Array.from({ length: 12 }, (_, i) => {
+          const angle = (i * 30 * Math.PI) / 180;
+          const x2 = (32 + Math.cos(angle) * 22).toFixed(1);
+          const y2 = (32 + Math.sin(angle) * 22).toFixed(1);
+          return `<line x1="32" y1="32" x2="${x2}" y2="${y2}" stroke="#1e3a8a" stroke-width="2.2" />`;
+        }).join('');
+
         return `
           <svg viewBox="0 0 64 64" class="${className}" aria-hidden="true">
-            <circle cx="32" cy="32" r="22" fill="rgba(255,255,255,0.85)" stroke="#1e3a8a" stroke-width="2.8" />
+            <circle cx="32" cy="32" r="23" fill="none" stroke="#1e3a8a" stroke-width="4" />
+            <circle cx="32" cy="32" r="5" fill="#1e3a8a" />
             ${spokes}
-            <circle cx="32" cy="32" r="4.5" fill="#1e3a8a" />
-          </svg>`;
+          </svg>
+        `;
       }
 
       if (patternId === 'maple') {
         return `
           <svg viewBox="0 0 64 64" class="${className}" aria-hidden="true">
             <path
-              d="M32 5 L27 17 L20 14 L23 27 L11 23 L14 30 L7 33 L18 42 L16 47 L30 45 L30 58 L34 58 L34 45 L48 47 L46 42 L57 33 L50 30 L53 23 L41 27 L44 14 L37 17 Z"
+              d="M32 6 L37 19 L48 15 L45 27 L57 29 L48 38 L52 46 L35 44 L34 58 L30 58 L29 44 L12 46 L16 38 L7 29 L19 27 L16 15 L27 19 Z"
               fill="#dc2626"
               stroke="#7f1d1d"
-              stroke-width="2"
+              stroke-width="2.2"
               stroke-linejoin="round"
             />
-          </svg>`;
+          </svg>
+        `;
       }
 
       return `
         <svg viewBox="0 0 64 64" class="${className}" aria-hidden="true">
           <polygon
-            points="32,6 39.8,21.8 57.2,24.3 44.6,36.6 47.6,54 32,45.8 16.4,54 19.4,36.6 6.8,24.3 24.2,21.8"
-            fill="#1d4ed8"
-            stroke="#facc15"
-            stroke-width="2.5"
+            points="32,7 39,23 57,25 44,37 48,55 32,46 16,55 20,37 7,25 25,23"
+            fill="#facc15"
+            stroke="#1e3a8a"
+            stroke-width="3"
             stroke-linejoin="round"
           />
-          <polygon
-            points="32,16 36.6,25.3 46.9,26.8 39.4,34.1 41.2,44.4 32,39.5 22.8,44.4 24.6,34.1 17.1,26.8 27.4,25.3"
-            fill="#ffffff"
-          />
-        </svg>`;
+        </svg>
+      `;
     }
 
     /**
-     * 繪製真正國旗圖片（spain.png / india.png / america.png / canada.png），
-     * 若尚未放入圖片檔案則自動顯示清楚的備用佔位框
+     * 圖片載入失敗時顯示預定檔名提示（如 spain.png）
+     */
+    window.handleFlagImgError = function handleFlagImgError(imgEl, expectedFile) {
+      imgEl.style.display = 'none';
+      const fallback = imgEl.nextElementSibling;
+      if (fallback) {
+        fallback.style.display = 'flex';
+        if (expectedFile) {
+          const codeEl = fallback.querySelector('[data-expected-file]');
+          if (codeEl) codeEl.textContent = expectedFile;
+        }
+      }
+    };
+
+    /**
+     * 繪製完成國旗：使用 flagImages 對應表填入 slot.innerHTML，若檔案尚未放入則顯示檔名提示
      */
     function renderCompletedFlag(countryKey) {
-      const flagConfigMap = {
-        spain:   { src: 'spain.png',   label: 'Spain 西班牙' },
-        india:   { src: 'india.png',   label: 'India 印度' },
-        america: { src: 'america.png', label: 'America 美國' },
-        canada:  { src: 'canada.png',  label: 'Canada 加拿大' }
+      const flagImages = {
+        spain: "spain.png",
+        india: "india.png",
+        america: "america.png",
+        canada: "canada.png"
       };
 
-      const cfg = flagConfigMap[countryKey] || {
-        src: `${countryKey}.png`,
-        label: countryKey
-      };
+      const expectedFile = flagImages[countryKey] || `${countryKey}.png`;
+      const container = document.createElement('div');
+      container.className = 'w-full h-full flag-reveal relative flex items-center justify-center bg-amber-50/70';
 
-      const escapedLabel = cfg.label.replace(/'/g, "\\'");
-      const escapedSrc = cfg.src.replace(/'/g, "\\'");
+      const slot = document.createElement('div');
+      slot.id = `realFlagSlot-${countryKey}`;
+      slot.setAttribute('data-real-flag-slot', countryKey);
+      slot.className = 'w-full h-full flex items-center justify-center relative';
+      slot.innerHTML = `<img src="${flagImages[countryKey]}" alt="${countryKey} flag" style="width:100%;height:100%;object-fit:cover;border-radius:10px;" onerror="window.handleFlagImgError(this, '${expectedFile}')">`;
 
-      return `
-        <div
-          id="realFlagSlot-${countryKey}"
-          data-real-flag-slot="${countryKey}"
-          class="w-full h-full flag-reveal flex items-center justify-center bg-amber-50/90 relative overflow-hidden"
-        >
-          <img
-            src="${cfg.src}"
-            alt="${cfg.label} Flag"
-            class="w-full h-full object-cover"
-            onerror="this.classList.add('hidden'); const fb = this.nextElementSibling; if (fb) fb.classList.remove('hidden');"
-          />
-          <div
-            data-flag-fallback="${escapedSrc}"
-            class="hidden w-full h-full flex flex-col items-center justify-center p-4 text-center border-2 border-dashed border-amber-700/60 bg-amber-50/95"
-          >
-            <span class="px-3 py-1 rounded-full bg-amber-800 text-white text-xs sm:text-sm font-black mb-2">
-              ${escapedLabel}
-            </span>
-            <p class="text-sm sm:text-base font-black text-amber-950">
-              找不到 ${escapedSrc}（可放入同資料夾替換為真正國旗）
-            </p>
-            <p class="text-xs sm:text-sm font-bold text-amber-800 mt-1">
-              Missing ${escapedSrc} — place in folder to show real flag
-            </p>
-          </div>
-        </div>
+      const fallback = document.createElement('div');
+      fallback.style.display = 'none';
+      fallback.className = 'w-full h-full flex-col items-center justify-center p-4 text-center border-2 border-dashed border-amber-700/50 rounded-xl bg-amber-50/95';
+      fallback.innerHTML = `
+        <span class="text-xs sm:text-sm font-black text-amber-900">
+          尚未找到圖片檔案 · Image file not found
+        </span>
+        <span data-expected-file class="mt-1 px-2.5 py-0.5 rounded-lg bg-amber-200/80 text-amber-950 font-mono text-xs sm:text-sm font-bold">${expectedFile}</span>
       `;
+
+      slot.appendChild(fallback);
+      container.appendChild(slot);
+      return container;
     }
 
     function getColorObj(id) {
@@ -557,7 +568,7 @@
       document.getElementById('completeBanner').classList.toggle('hidden', !isComplete);
 
       if (isComplete) {
-        flagEl.innerHTML = renderCompletedFlag(state.targetFlag);
+        flagEl.appendChild(renderCompletedFlag(state.targetFlag));
         document.getElementById('completeTitle').textContent = rule.completeTitle;
         document.getElementById('completeDesc').textContent = rule.completeDesc;
         return;
