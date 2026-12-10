@@ -118,7 +118,7 @@
             type="button"
             class="item-btn px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-800/30 font-black text-sm cursor-pointer"
           >
-            清除重織 Reset
+            重織 Reset
           </button>
         </div>
 
@@ -154,22 +154,6 @@
           </h2>
         </div>
 
-        <!-- 旗面顯示區 -->
-        <div class="bg-amber-950/5 p-3 sm:p-4 rounded-2xl border border-amber-900/15">
-          <div class="flex items-stretch">
-            <div class="w-3.5 sm:w-4 bg-amber-800 rounded-l-lg border border-r-0 border-amber-950/40 shrink-0"></div>
-            <div
-              id="wovenFlag"
-              class="flex-1 aspect-[3/2] bg-white rounded-r-xl border border-amber-950/35 overflow-hidden relative shadow-inner"
-            ></div>
-          </div>
-        </div>
-
-        <p id="uploadedFlagsStatus" class="text-xs sm:text-sm font-bold text-amber-900/80">
-          未載入本機圖片（預設讀取 ./spain.png、./india.png、./america.png、./canada.png 或 ./images/ 路徑） · No local image selected (checks ./[flag].png &amp; ./images/[flag].png).
-        </p>
-        </div>
-
         <button
           id="toggleLessonBtn"
           type="button"
@@ -186,9 +170,9 @@
         <div class="bg-amber-50/80 rounded-2xl p-4 border border-amber-900/10 space-y-2">
           <h3 class="font-black text-amber-950">1. 課程目標 Objectives</h3>
           <ul class="list-disc pl-5 space-y-1 text-amber-950/90 text-xs sm:text-sm">
-            <li>能辨識六種常見顏色的中英文名稱，並觀察國旗色彩組合。</li>
-            <li>能分辨盾徽（Crest）、法輪（Wheel）、星星（Stars）與楓葉（Maple Leaf）等代表性旗幟圖案。</li>
-            <li>Identify representative flag motifs: Crest, Wheel, Stars, and Maple Leaf.</li>
+            <li>認識 Spain（西班牙）、India（印度）、America（美國）、Canada（加拿大）四國名稱與旗幟顏色與圖案。</li>
+            <li>辨認顏色詞彙（Red, Yellow, Orange, Green, White, Blue）與圖案詞彙（Crest, Wheel, Stars, Maple Leaf）。</li>
+            <li>Identify target countries (Spain, India, America, Canada) and flag motifs (Crest, Wheel, Stars, Maple Leaf).</li>
           </ul>
         </div>
 
@@ -202,11 +186,14 @@
             <div><span class="font-bold">Green</span> 綠色</div>
             <div><span class="font-bold">White</span> 白色</div>
             <div><span class="font-bold">Blue</span> 藍色</div>
-            <div><span class="font-bold">Crest</span> 盾徽</div>
+            <div><span class="font-bold">Crest</span> 徽章</div>
             <div><span class="font-bold">Wheel</span> 法輪</div>
             <div><span class="font-bold">Stars</span> 星星</div>
             <div><span class="font-bold">Maple Leaf</span> 楓葉</div>
-            <div><span class="font-bold">Flag</span> 國旗</div>
+            <div><span class="font-bold">Spain</span> 西班牙</div>
+            <div><span class="font-bold">India</span> 印度</div>
+            <div><span class="font-bold">America</span> 美國</div>
+            <div><span class="font-bold">Canada</span> 加拿大</div>
           </div>
         </div>
 
@@ -215,13 +202,13 @@
           <h3 class="font-black text-amber-950">3. 課堂引導與活動流程 Classroom Flow</h3>
           <ol class="list-decimal pl-5 space-y-1.5 text-amber-950/90 text-xs sm:text-sm">
             <li>
-              <span class="font-bold">Warm-up（暖身 5 分鐘）：</span>先切換 Spain、India、America 或 Canada，請學生用英文說出想挑戰的國家名稱。
+              <span class="font-bold">Warm-up（暖身 5 分鐘）：</span>點選上方 Spain、India、America 或 Canada，請學生念出國名中英文。
             </li>
             <li>
-              <span class="font-bold">Explore（探索 15 分鐘）：</span>不給提示，讓學生在左側點選毛線顏色與圖案，觀察右側旗面變化。
+              <span class="font-bold">Explore（探索 15 分鐘）：</span>不給提示，讓學生在左側點選毛線顏色與圖案，觀察右側織旗畫面變化。
             </li>
             <li>
-              <span class="font-bold">Share &amp; Wrap-up（分享與統整 10 分鐘）：</span>請完成國旗的學生用句型 <em>"This flag has ___ and ___ with a ___."</em> 分享作品。
+              <span class="font-bold">Share &amp; Wrap-up（分享與統整 10 分鐘）：</span>完成國旗後，請學生用句型 <em>"This is the flag of ___."</em> 分享。
             </li>
           </ol>
         </div>
@@ -231,16 +218,16 @@
           <h3 class="font-black text-amber-950">4. 延伸問答 Discussion Prompts</h3>
           <ul class="list-disc pl-5 space-y-1.5 text-amber-950/90 text-xs sm:text-sm">
             <li>
-              Which colors did you pick first? Why?
-              <span class="block text-amber-800/90">你一開始挑了哪些顏色？為什麼？</span>
+              Which colors and pattern did you choose?
+              <span class="block text-amber-800/90">你選了哪些顏色與圖案？</span>
             </li>
             <li>
-              How is the pattern in the middle or corner different on each flag?
-              <span class="block text-amber-800/90">每面國旗中央或角落的圖案有什麼不一樣？</span>
+              What pattern is on this flag?
+              <span class="block text-amber-800/90">這面國旗上有什麼圖案？</span>
             </li>
             <li>
-              If you add an extra color by mistake, how do you fix it?
-              <span class="block text-amber-800/90">如果不小心多選了顏色，要怎麼調整或重新開始？</span>
+              What happens when you press 重織 Reset?
+              <span class="block text-amber-800/90">按下「重織 Reset」後可以做什麼？</span>
             </li>
           </ul>
         </div>
@@ -263,7 +250,7 @@
     ];
 
     const PATTERNS = [
-      { id: 'crest', en: 'Crest', zh: '盾徽' },
+      { id: 'crest', en: 'Crest', zh: '徽章' },
       { id: 'wheel', en: 'Wheel', zh: '法輪' },
       { id: 'stars', en: 'Stars', zh: '星星' },
       { id: 'maple', en: 'Maple Leaf', zh: '楓葉' }
@@ -276,7 +263,7 @@
       spain: {
         title: 'Spain 西班牙',
         completeTitle: '完成西班牙國旗！Spain Flag Completed!',
-        completeDesc: '紅黃條紋與盾徽搭配正確！Red & yellow bands with the Crest.',
+        completeDesc: '西班牙國旗已完成。Spain flag ready.',
         check: (colors, pattern) =>
           colors.length === 2 &&
           colors.includes('red') &&
@@ -286,7 +273,7 @@
       india: {
         title: 'India 印度',
         completeTitle: '完成印度國旗！India Flag Completed!',
-        completeDesc: '橙白綠三色與法輪搭配正確！Orange, white & green bands with the Wheel.',
+        completeDesc: '印度國旗已完成。India flag ready.',
         check: (colors, pattern) =>
           colors.length === 3 &&
           colors.includes('orange') &&
@@ -297,7 +284,7 @@
       america: {
         title: 'America 美國',
         completeTitle: '完成美國國旗！America Flag Completed!',
-        completeDesc: '紅白藍色彩與星星條紋搭配正確！Red, white & blue with Stars and stripes.',
+        completeDesc: '美國國旗已完成。America flag ready.',
         check: (colors, pattern) =>
           colors.length === 3 &&
           colors.includes('red') &&
@@ -308,7 +295,7 @@
       canada: {
         title: 'Canada 加拿大',
         completeTitle: '完成加拿大國旗！Canada Flag Completed!',
-        completeDesc: '紅白雙色與楓葉搭配正確！Red & white with the Maple Leaf.',
+        completeDesc: '加拿大國旗已完成。Canada flag ready.',
         check: (colors, pattern) =>
           colors.length === 2 &&
           colors.includes('red') &&
@@ -385,52 +372,30 @@
     }
 
     /**
-     * 圖片載入失敗時顯示預定檔名提示（如 spain.png）
-     */
-    window.handleFlagImgError = function handleFlagImgError(imgEl, expectedFile) {
-      imgEl.style.display = 'none';
-      const fallback = imgEl.nextElementSibling;
-      if (fallback) {
-        fallback.style.display = 'flex';
-        if (expectedFile) {
-          const codeEl = fallback.querySelector('[data-expected-file]');
-          if (codeEl) codeEl.textContent = expectedFile;
-        }
-      }
-    };
-
-    /**
-     * 繪製完成國旗：使用 flagImages 對應表填入 slot.innerHTML，若檔案尚未放入則顯示檔名提示
+     * 繪製完成國旗：將對應的國旗圖片放入 slot
      */
     function renderCompletedFlag(countryKey) {
       const flagImages = {
-        spain: "spain",
-        india: "india",
-        america: "america",
-        canada: "canada"
+        america: "america.png",
+        india: "india.png",
+        canada: "canada.png",
+        spain: "spain.png"
       };
 
-      const expectedFile = flagImages[countryKey] || `${countryKey}.png`;
       const container = document.createElement('div');
       container.className = 'w-full h-full flag-reveal relative flex items-center justify-center bg-amber-50/70';
 
       const slot = document.createElement('div');
-      slot.id = `realFlagSlot-${countryKey}`;
-      slot.setAttribute('data-real-flag-slot', countryKey);
+      slot.id = `completedFlagSlot-${countryKey}`;
       slot.className = 'w-full h-full flex items-center justify-center relative';
-      slot.innerHTML = `<img src="${flagImages[countryKey]}" alt="${countryKey} flag" style="width:100%;height:100%;object-fit:cover;border-radius:10px;" onerror="window.handleFlagImgError(this, '${expectedFile}')">`;
+      slot.innerHTML = `<img src="${flagImages[countryKey]}" alt="${countryKey}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">`;
 
-      const fallback = document.createElement('div');
-      fallback.style.display = 'none';
-      fallback.className = 'w-full h-full flex-col items-center justify-center p-4 text-center border-2 border-dashed border-amber-700/50 rounded-xl bg-amber-50/95';
-      fallback.innerHTML = `
-        <span class="text-xs sm:text-sm font-black text-amber-900">
-          尚未找到圖片檔案 · Image file not found
-        </span>
-        <span data-expected-file class="mt-1 px-2.5 py-0.5 rounded-lg bg-amber-200/80 text-amber-950 font-mono text-xs sm:text-sm font-bold">${expectedFile}</span>
-      `;
+      const fallbackNote = document.createElement('div');
+      fallbackNote.style.display = 'none';
+      fallbackNote.className = 'w-full h-full items-center justify-center p-4 text-center text-xs sm:text-sm font-bold text-amber-900/80';
+      fallbackNote.textContent = flagImages[countryKey] || `${countryKey}.png`;
 
-      slot.appendChild(fallback);
+      slot.appendChild(fallbackNote);
       container.appendChild(slot);
       return container;
     }
